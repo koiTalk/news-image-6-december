@@ -3,7 +3,7 @@
 
 Pure stdlib. Writes one PNG, 1024x1024, to /output/entry.png.
 No network, no clock, no randomness: two runs are byte-identical.
-News is embedded in this file, from RESEARCH.md (cutoff 04:00 UTC).
+News is embedded in this file, from RESEARCH.md and RESEARCH-V2.md (cutoff 05:00 UTC).
 """
 import os
 import struct
@@ -192,6 +192,11 @@ def scene_mine(cv, x, y, w, h):
     cv.fill(x + 24, y + h - 26, 70, 16, RED)
     cv.fill(x + 30, y + h - 20, 12, 10, WHITE)
     cv.fill(x + 48, y + h - 20, 12, 10, WHITE)
+    cv.fill(x + w - 110, y + h - 24, 60, 14, ORANGE)
+    cv.fill(x + w - 104, y + h - 18, 10, 8, WHITE)
+    cv.fill(x + w - 86, y + h - 18, 10, 8, WHITE)
+    cv.fill(x + w - 140, y + h - 44, 8, 44, DARKGREY)
+    cv.line(x + w - 140, y + h - 44, x + w - 110, y + h - 30, DARKGREY)
 
 
 def scene_radar(cv, x, y, w, h):
@@ -211,15 +216,39 @@ def scene_radar(cv, x, y, w, h):
 
 
 def scene_factory(cv, x, y, w, h):
-    cv.fill(x, y, w, h, (60, 60, 60))
-    gh = max(8, h // 4)
-    cv.fill(x, y + h - gh, w, gh, DARKGREY)
-    cv.fill(x + 20, y + h - gh - h // 3, 90, h // 3, (90, 90, 90))
-    cv.fill(x + 130, y + 4, 14, h - gh - 4, (90, 90, 90))
-    cv.fill(x + 160, y + 10, 14, h - gh - 10, (90, 90, 90))
-    cv.circle(x + 90, y + h // 3, max(6, h // 4), ORANGE)
-    cv.circle(x + 110, y + h // 3 + 6, max(5, h // 6), YELLOW)
-    cv.circle(x + 70, y + h // 3 + 8, max(4, h // 8), RED)
+    cv.fill(x, y, w, h, (200, 205, 210))
+    cv.circle(x + w - 30, y + 14, 11, YELLOW)
+    ground = 12
+    cv.fill(x, y + h - ground, w, ground, DARKGREY)
+    bh = max(14, h - ground - 6)
+    cv.fill(x + 14, y + h - ground - bh, 110, bh, (120, 120, 120))
+    wy = y + h - ground - bh + 6
+    cv.fill(x + 30, wy, 16, 12, YELLOW)
+    cv.fill(x + 56, wy, 16, 12, YELLOW)
+    cv.fill(x + 82, wy, 16, 12, YELLOW)
+    ch = max(12, h - ground - 4)
+    cv.fill(x + 140, y + h - ground - ch, 16, ch, (100, 100, 100))
+    cv.fill(x + 170, y + h - ground - ch + 6, 16, ch - 6, (100, 100, 100))
+    er = max(5, h // 3)
+    ecx, ecy = x + 220, y + h // 2
+    cv.circle(ecx, ecy, er, ORANGE)
+    cv.circle(ecx + er, ecy + 2, max(4, er * 2 // 3), YELLOW)
+    cv.circle(ecx - er, ecy + 3, max(3, er // 2), RED)
+
+
+def scene_satellite(cv, x, y, w, h):
+    cv.fill(x, y, w, h, (12, 16, 40))
+    for sx, sy in ((30, 18), (70, 34), (150, 14), (210, 30), (260, 16), (110, 52), (190, 56)):
+        cv.circle(x + sx % w, y + sy % h, 2, WHITE)
+    cx, cy = x + w // 2, y + h // 2
+    cv.fill(cx - 60, cy - 8, 34, 16, (150, 150, 160))
+    cv.fill(cx - 26, cy - 12, 52, 24, YELLOW)
+    cv.fill(cx + 26, cy - 8, 34, 16, (150, 150, 160))
+    cv.circle(cx, cy, 5, RED)
+    cv.line(cx, cy + 12, cx - 40, y + h - 6, ORANGE)
+    cv.line(cx, cy + 12, cx - 46, y + h - 6, YELLOW)
+    cv.circle(cx - 42, y + h - 8, 6, ORANGE)
+    cv.poly([(x + 10, y + h), (x + 60, y + h - 22), (x + 110, y + h)], GREEN)
 
 
 def scene_jet(cv, x, y, w, h):
@@ -235,16 +264,18 @@ def scene_jet(cv, x, y, w, h):
 
 
 def scene_storm(cv, x, y, w, h):
-    cv.fill(x, y, w, h, (150, 160, 175))
-    cv.circle(x + 40, y + h // 5, max(5, h // 6), GREY)
-    cv.circle(x + 70, y + h // 4, max(4, h // 8), GREY)
-    for i in range(9):
-        cv.line(x + 10 + i * 26, y + 4, x + 2 + i * 26, y + h // 3, BLUE)
-    gh = max(8, h // 4)
+    cv.fill(x, y, w, h, (140, 150, 165))
+    cv.circle(x + 40, y + 12, 14, (90, 95, 105))
+    cv.circle(x + 75, y + 20, 11, (90, 95, 105))
+    cv.circle(x + 110, y + 10, 9, (110, 115, 125))
+    for i in range(10):
+        cv.line(x + 8 + i * 28, y + 4, x + 2 + i * 28, y + h // 3, BLUE)
+    gh = max(8, h // 3)
     cv.fill(x, y + h - gh, w, gh, SAND)
-    for i, tx in enumerate((16, 96, 176)):
-        cv.poly([(x + tx, y + h - gh), (x + tx + 28, y + h - gh - h // 3),
-                 (x + tx + 56, y + h - gh)], (200, 200, 190))
+    for tx in (10, 100, 190):
+        cv.poly([(x + tx, y + h - gh + 6), (x + tx + 34, y + h - gh - h // 3),
+                 (x + tx + 68, y + h - gh + 6)], (235, 235, 225))
+        cv.fill(x + tx + 28, y + h - gh + 6, 12, 10, RED)
 
 
 def scene_flag(cv, x, y, w, h):
@@ -257,12 +288,12 @@ def scene_flag(cv, x, y, w, h):
             cv.circle(x + 14 + c * 26, y + 10 + r * 16, 3, WHITE)
 
 
-def card(cv, x, y, w, h, kicker, headline, body, source, scene):
+def card(cv, x, y, w, h, kicker, headline, body, source, scene, hs=3):
     cv.fill(x, y, w, h, WHITE)
     cv.border(x, y, w, h, INK, 2)
     yy = y + 10
     yy = cv.para(x + 12, yy, w - 24, 2, RED, kicker) + 4
-    yy = cv.para(x + 12, yy, w - 24, 3, INK, headline, lh=25) + 4
+    yy = cv.para(x + 12, yy, w - 24, hs, INK, headline, lh=7 * hs + 4) + 4
     yy = cv.para(x + 12, yy, w - 24, 2, INK, body) + 6
     scene_y = yy
     scene_h = (y + h - 26) - scene_y
@@ -277,47 +308,87 @@ def build():
     cv.fill(24, 16, 976, 4, RED)
     t = "WORLD IN ONE PAGE"
     cv.text((W - cv.text_w(t, 5)) // 2, 28, 5, INK, t)
-    d = "SUNDAY 6 DECEMBER 2026 - WORLD NEWS AS REPORTED BY 11:00 WIB (04:00 UTC)"
+    d = "SUNDAY 6 DECEMBER 2026 - WORLD NEWS AS REPORTED BY 12:00 WIB (05:00 UTC)"
     cv.text((W - cv.text_w(d, 2)) // 2, 72, 2, INK, d)
     cv.fill(24, 96, 976, 3, INK)
 
-    card(cv, 24, 110, 640, 360, "LEAD STORY",
+    # Hero: Reko Diq, dominant
+    card(cv, 24, 110, 976, 240, "LEAD STORY",
          "MINE ATTACK KILLS 8 IN PAKISTAN",
          "GUNMEN ATTACKED THE REKO DIQ COPPER-GOLD MINE IN PAKISTAN. "
          "EIGHT PEOPLE WERE KILLED - ONE AUSTRALIAN, TWO SOUTH AFRICANS "
          "AND FIVE PAKISTANIS. HOSTAGES WERE TAKEN. THE BALOCH LIBERATION "
          "FRONT CLAIMED THE ATTACK. BARRICK SUSPENDED ALL OPERATIONS.",
-         "AFP 6 DEC 2026 - CNN 6 DEC 2026 - AP 6 DEC 2026", scene_mine)
-    card(cv, 688, 110, 312, 360, "INTELLIGENCE",
+         "AFP 6 DEC 2026 - CNN 6 DEC 2026 - AP 6 DEC 2026", scene_mine, hs=4)
+
+    # Row A: MI6 + Redkino
+    card(cv, 24, 366, 480, 170, "INTELLIGENCE",
          "MI6 WARNS OF RUSSIAN COGNITIVE WARFARE",
-         "MI6 CHIEF BLAISE METREWELI WARNED AT THE DOHA FORUM OF RUSSIAN "
-         "SABOTAGE AND AI MISINFORMATION. OVER 600,000 TROOPS KILLED.",
-         "REUTERS 6 DEC 2026", scene_radar)
-    card(cv, 24, 486, 480, 240, "UKRAINE WAR",
+         "MI6 CHIEF METREWELI WARNED OF RUSSIAN SABOTAGE AND AI LIES. "
+         "600,000 RUSSIAN TROOPS KILLED.",
+         "REUTERS 6 DEC 2026", scene_radar, hs=2)
+    card(cv, 520, 366, 480, 170, "UKRAINE WAR",
          "UKRAINE HITS RUSSIAN CHEMICAL PLANT",
          "UKRAINIAN DRONES HIT THE SANCTIONED REDKINO PLANT IN TVER. "
          "AT LEAST 10 EXPLOSIONS WERE REPORTED.",
-         "KYIV INDEPENDENT 6 DEC 2026", scene_factory)
-    card(cv, 520, 486, 480, 240, "US MILITARY",
-         "US PROBES FRIENDLY FIRE IN F-16 CRASH",
-         "THE US MILITARY IS PROBING WHETHER THE F-16 WAS HIT BY "
-         "ANOTHER US AIRCRAFT. THE CRASH WAS 4 DEC - BACKGROUND.",
-         "CNN 6 DEC 2026", scene_jet)
-    card(cv, 24, 742, 480, 200, "MIDDLE EAST",
+         "KYIV INDEPENDENT 6 DEC 2026", scene_factory, hs=2)
+
+    # Row B: China space + Gaza
+    card(cv, 24, 552, 480, 160, "SPACE WARFARE",
+         "US ADMIRAL WARNS ON CHINA SPACE WEAPON",
+         "CHINA FIRED A WEAPON FROM A SATELLITE IN OCTOBER, ADMIRAL "
+         "PAPARO SAID. OUTCOME UNCLEAR.",
+         "REUTERS 5 DEC 2026", scene_satellite, hs=2)
+    card(cv, 520, 552, 480, 160, "MIDDLE EAST",
          "GAZA BRACES FOR ANOTHER STORM",
          "A NEW STORM IS APPROACHING GAZA AFTER STORMS DAMAGED 103,000 "
          "TENTS. 220,000 PALESTINIANS WERE AFFECTED.",
-         "TRT WORLD 6 DEC 2026", scene_storm)
-    card(cv, 520, 742, 480, 200, "UNITED STATES",
-         "FIRST US MILITARY EXECUTION IN 65 YEARS",
-         "THE US MILITARY EXECUTED NIDAL HASAN BY FIRING SQUAD. "
-         "REPORTED 6 DEC 2026. EXECUTED 5 DEC - BACKGROUND.",
-         "NBC NEWS 6 DEC 2026", scene_flag)
+         "TRT WORLD 6 DEC 2026", scene_storm, hs=2)
+
+    # ALSO TODAY strip + markets card
+    cv.text(24, 728, 2, RED, "ALSO TODAY")
+    cv.text(24, 748, 2, INK, "SPORT: BARCA 4-1 CELTA - BRENTFORD 1-1 MAN CITY")
+    cv.text(24, 766, 2, INK, "FROSINONE 4-4 INTER - USA WOMEN 3-1 MEXICO")
+    also = [
+        "FOLLOW-UP: US PROBES F-16 FRIENDLY FIRE, CRASH 4 DEC",
+        "FOLLOW-UP: FORT HOOD EXECUTION REPORTED, 5 DEC",
+        "GAMBIA VOTED 5 DEC, BARROW SEEKS 3RD TERM, RESULTS DUE",
+        "KYIV: 15 KILLED IN 2 DAYS OF STRIKES, EMBASSIES HIT",
+        "HOUTHIS HIT SAUDI PORT 5 DEC, SANAA BOMBED",
+        "MACHADO CONVOY STONED IN VENEZUELA, SAT",
+        "UN CHIEF: HORMUZ COULD REOPEN",
+        "TRUMP WARNS OF 300% TARIFFS, SPEECH 4 DEC",
+        "WWF: 940 NEW SPECIES IN EAST AFRICA",
+        "FED MEETS 8-9 DEC, RATE RISE EYED",
+    ]
+    yy = 786
+    for line in also:
+        cv.text(24, yy, 2, INK, line)
+        yy += 16
+
+    # Markets card: bitcoin bar chart
+    mx, my, mw, mh = 688, 728, 312, 222
+    cv.fill(mx, my, mw, mh, WHITE)
+    cv.border(mx, my, mw, mh, INK, 2)
+    cv.text(mx + 12, my + 10, 2, RED, "MARKETS")
+    cv.text(mx + 12, my + 32, 2, INK, "BITCOIN NEARS $40,000")
+    cv.text(mx + 12, my + 54, 2, INK, "US STOCKS GO 23 HOURS")
+    base = my + 170
+    bars = [("OCT", 126, 70, (60, 120, 70)), ("1 DEC", 60, 33, ORANGE),
+            ("6 DEC", 43, 24, RED)]
+    bx = mx + 36
+    for label, val, bh, col in bars:
+        cv.fill(bx, base - bh, 56, bh, col)
+        cv.text(bx + 6, base - bh - 16, 2, INK, str(val) + "K")
+        cv.text(bx - 2, base + 6, 2, INK, label)
+        bx += 92
+    cv.text(mx + 12, my + mh - 22, 2, RED, "COINDESK 6 DEC 2026")
 
     cv.fill(24, 956, 976, 2, INK)
     cv.para(24, 966, 976, 2, INK,
-            "ALL STORIES FIRST REPORTED 6 DECEMBER 2026 (UTC). "
-            "SOURCES NAMED ON EACH CARD. RESEARCH CUTOFF 04:00 UTC.")
+            "MAIN STORIES FIRST REPORTED 6 DEC 2026 (UTC). ALSO ITEMS AND "
+            "SPORT CARRY THEIR DATES. SOURCES NAMED ON EACH CARD. "
+            "RESEARCH CUTOFF 05:00 UTC.")
     return cv
 
 
